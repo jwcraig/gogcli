@@ -104,6 +104,20 @@ func TestResolveEnabledFields_BoolShorthand(t *testing.T) {
 	}
 }
 
+func TestResolveEnabledFields_NestedBoolShorthand(t *testing.T) {
+	// gmail: true should enable all fields in nested parent commands like gmail.settings
+	profile := map[string]any{"gmail": true}
+	fields := []field{
+		{GoName: "Filters", YAMLKey: "filters"},
+		{GoName: "Forwarding", YAMLKey: "forwarding"},
+	}
+
+	got := resolveEnabledFields(fields, nil, profile, "gmail.settings")
+	if len(got) != len(fields) {
+		t.Errorf("gmail: true should enable all gmail.settings fields, got %d of %d", len(got), len(fields))
+	}
+}
+
 func TestMapHasEnabledLeaf(t *testing.T) {
 	tests := []struct {
 		name string

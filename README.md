@@ -566,6 +566,16 @@ Compile-time removal closes this gap. The binary physically lacks the command. T
 
 This is especially relevant for Gmail's draft-without-send use case: Google's OAuth scopes have no `gmail.drafts` scope. `gmail.readonly` blocks all writes including drafts; `gmail.compose` allows drafts AND sending. The only way to allow `gog gmail drafts create` while blocking `gog gmail send` is to remove `send` from the binary.
 
+#### Config isolation
+
+Safety profile builds automatically use a separate config directory (`gogcli-safe/` instead of `gogcli/`), so credentials are not shared between stock `gog` and a profiled binary. This means an agent cannot bypass command removal by calling the stock `gog` binary with the same account's tokens.
+
+- macOS: `~/Library/Application Support/gogcli-safe/`
+- Linux: `~/.config/gogcli-safe/` (or `$XDG_CONFIG_HOME/gogcli-safe/`)
+- Windows: `%AppData%\\gogcli-safe\\`
+
+Authenticate each binary independently. The two binaries can run side-by-side on the same machine with different accounts and different permission levels.
+
 ## Security
 
 ### Credential Storage

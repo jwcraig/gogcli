@@ -240,7 +240,7 @@ func resolveEnabledFields(fields []field, svcConfig map[string]any, profile map[
 func isServiceEnabledBool(config map[string]any, key string) bool {
 	parts := strings.Split(key, ".")
 	current := config
-	for i, part := range parts {
+	for _, part := range parts {
 		if current == nil {
 			return false
 		}
@@ -248,7 +248,7 @@ func isServiceEnabledBool(config map[string]any, key string) bool {
 		if !ok {
 			return false
 		}
-		if b, ok := v.(bool); ok && i == len(parts)-1 {
+		if b, ok := v.(bool); ok {
 			return b
 		}
 		if m, ok := v.(map[string]any); ok {
