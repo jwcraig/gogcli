@@ -1,0 +1,109 @@
+# Safety Profile: Gmail Drafts Safe
+#
+# Purpose: allow Gmail read operations and draft authoring while blocking send.
+#
+# Gmail allowed:
+# - read/search/list/get/history/attachments/URL
+# - drafts list/get/create/update
+#
+# Gmail blocked:
+# - send and drafts send
+# - settings/admin/watch/delegates/forwarding/sendas/vacation
+# - label/thread/batch mutations
+#
+# Non-Gmail services are disabled by default to reduce attack surface.
+
+gmail:
+  search: true
+  get: true
+  messages: true
+  attachment: true
+  url: true
+  history: true
+  thread:
+    get: true
+    modify: false
+    attachments: true
+  labels:
+    list: true
+    get: true
+    create: false
+    modify: false
+    delete: false
+  batch:
+    modify: false
+    delete: false
+  send: false
+  track: false
+  drafts:
+    list: true
+    get: true
+    create: true
+    update: true
+    delete: false
+    send: false
+  settings: false
+  watch: false
+  autoforward: false
+  delegates: false
+  filters: false
+  forwarding: false
+  sendas: false
+  vacation: false
+
+calendar: false
+drive: false
+contacts: false
+tasks: false
+docs: false
+sheets: false
+slides: false
+chat: false
+forms: false
+appscript: false
+classroom: false
+people: false
+groups: false
+keep: false
+
+aliases:
+  send: false
+  ls: false
+  search: false
+  open: false
+  download: false
+  upload: false
+  login: true
+  logout: false
+  status: true
+  me: false
+  whoami: false
+
+auth:
+  credentials:
+    set: true
+    list: true
+  add: true
+  services: true
+  list: true
+  alias:
+    list: false
+    set: false
+    unset: false
+  status: true
+  keyring: false
+  remove: false
+  tokens:
+    list: false
+    delete: false
+    export: false
+    import: false
+  manage: false
+  service-account:
+    set: true
+    unset: false
+    status: true
+  keep: false
+
+config: true
+time: true

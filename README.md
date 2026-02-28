@@ -58,6 +58,7 @@ Build a safety-profiled binary (see [Safety Profiles](#safety-profiles-compile-t
 ```bash
 make build-safe              # uses ./safety-profile.example.yaml
 make build-safe PROFILE=safety-profiles/readonly.yaml
+make build-safe PROFILE=safety-profiles/gmail-drafts-safe.yaml
 ```
 
 Run:
@@ -531,9 +532,13 @@ make build-safe
 
 # Use a preset profile
 make build-safe PROFILE=safety-profiles/readonly.yaml
+make build-safe PROFILE=safety-profiles/gmail-drafts-safe.yaml
 
 # Custom output path
 ./build-safe.sh safety-profiles/agent-safe.yaml -o /usr/local/bin/gog-safe
+
+# Allow warnings temporarily (default is strict)
+./build-safe.sh safety-profiles/agent-safe.yaml --no-strict
 ```
 
 The generator parses the `*_types.go` source files via Go's AST package to auto-discover all commands and their hierarchy. It then reads the YAML profile and generates Go source files containing only the enabled command fields, compiled with `-tags safety_profile` so the generated structs replace the full ones. New upstream commands are picked up automatically with no manual registry to maintain. The resulting binary is identical to stock `gog` for the commands it includes; disabled commands simply do not exist.
@@ -545,6 +550,7 @@ The generator parses the `*_types.go` source files via Go's AST package to auto-
 | `full.yaml` | Everything enabled (equivalent to stock `gog`) |
 | `readonly.yaml` | Read/list/search/get only, no creates, updates, sends, or deletes |
 | `agent-safe.yaml` | Read + draft + archive + label, no send/delete/settings |
+| `gmail-drafts-safe.yaml` | Gmail read + draft create/update only; no send and no non-Gmail services |
 
 To create a custom profile, copy `safety-profiles/full.yaml` and set commands to `false` as needed. Setting a service key to `false` (e.g., `classroom: false`) disables all of its subcommands.
 

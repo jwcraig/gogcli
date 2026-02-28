@@ -10,16 +10,18 @@
 #   ./build-safe.sh safety-profile.example.yaml          # Uses the example profile
 #   ./build-safe.sh safety-profiles/readonly.yaml        # Uses a preset
 #   ./build-safe.sh safety-profiles/agent-safe.yaml -o /usr/local/bin/gog-safe
+#   ./build-safe.sh safety-profiles/agent-safe.yaml --no-strict
 #
 set -euo pipefail
 
 if [[ -z "${1:-}" ]] || [[ "$1" == -* ]]; then
-  echo "Usage: $0 <profile.yaml> [-o output]" >&2
+  echo "Usage: $0 <profile.yaml> [-o output] [--no-strict]" >&2
   echo "" >&2
   echo "Examples:" >&2
   echo "  $0 safety-profile.example.yaml" >&2
   echo "  $0 safety-profiles/readonly.yaml" >&2
   echo "  $0 safety-profiles/agent-safe.yaml -o /usr/local/bin/gog-safe" >&2
+  echo "  $0 safety-profiles/agent-safe.yaml --no-strict" >&2
   exit 1
 fi
 
@@ -28,6 +30,7 @@ shift
 
 # Parse optional flags
 OUTPUT=""
+STRICT_ARGS=(--strict)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -o|--output)
@@ -37,6 +40,10 @@ while [[ $# -gt 0 ]]; do
       fi
       OUTPUT="$2"
       shift 2
+      ;;
+    --no-strict)
+      STRICT_ARGS=()
+      shift
       ;;
     *)
       echo "Unknown flag: $1" >&2
@@ -63,7 +70,7 @@ rm -f internal/cmd/*_cmd_gen.go
 
 # Step 2: Generate Go files from the safety profile
 echo "Generating command structs from profile..."
-go run ./cmd/gen-safety "$PROFILE"
+go run ./cmd/gen-safety "${STRICT_ARGS[@]}" "$PROFILE"
 
 # Step 3: Build with the safety_profile tag
 VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo "dev")
